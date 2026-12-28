@@ -1,0 +1,20 @@
+{
+  "appId": "com.vinkgroup.track",
+  "appName": "VINK Track",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "FirebaseMessaging": {
+      "presentationOptions": [
+        "alert",
+        "badge",
+        "sound"
+      ]
+    }
+  },
+  "packageClassList": [
+    "CAPBrowserPlugin"
+  ]
+}

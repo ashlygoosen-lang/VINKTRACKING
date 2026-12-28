@@ -1,0 +1,15 @@
+.demo-bar{position:sticky;top:0;z-index:2000;background:#0b1729;color:#e9f6f3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(10px,3vw,25px);border-bottom:1px solid #345365}
+.demo-label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.demo-label b{font-size:14px;white-space:nowrap}.demo-label span{font-size:10px;font-weight:750;letter-spacing:.08em;color:#76d8c2;white-space:nowrap}.demo-switches{display:flex;gap:5px;flex-wrap:wrap}.demo-switches button{background:#1b2f46;border:1px solid #3d5369;border-radius:7px;color:#e5edf4;padding:7px 12px;font-size:13px;font-weight:650;cursor:pointer}.demo-switches button.selected{background:#42ddbc;border-color:#42ddbc;color:#08362d}
+#demo-shell:not(.demo-phone) .sidebar{top:var(--demo-bar-height,55px)!important;height:calc(100vh - var(--demo-bar-height,55px))!important}
+.demo-phone-active{background:radial-gradient(ellipse at 50% 50%,#deebe9,#f1f5fa 70%)}
+#demo-shell.demo-phone{width:min(414px,calc(100% - 16px));height:min(850px,calc(100dvh - var(--demo-bar-height,55px) - 36px));min-height:480px;margin:18px auto;position:relative;border:9px solid #10243a;border-radius:33px;box-shadow:0 20px 55px #142c4433;overflow:hidden;background:#fff}
+#demo-shell.demo-phone #app{height:100%;width:100%;overflow:hidden}
+#demo-shell.demo-phone .layout{height:100%;min-height:0;display:flex;flex-direction:column;position:relative}
+#demo-shell.demo-phone .sidebar{position:relative!important;top:0!important;height:auto!important;flex:none;min-height:56px}
+#demo-shell.demo-phone .layout>.main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-bottom:16px}
+#demo-shell.demo-phone .tabbar{position:relative!important;bottom:auto;left:auto;right:auto;flex:none;z-index:1002}
+#demo-shell.demo-phone .mobile-more:not([hidden]){position:absolute;bottom:74px;max-height:calc(100% - 140px);overflow:auto}
+#demo-shell.demo-phone .auth-page{min-height:100%;height:100%;overflow:auto}
+.preview-load{margin:30px auto;padding:24px;max-width:650px;background:white;border:1px solid #dfe7ee;border-radius:12px}
+.preview-load h1{font-size:23px}
+@media(max-width:700px){.demo-bar{flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px}.demo-switches{flex-wrap:nowrap}.demo-switches button{flex:1;padding:7px 4px;font-size:11px}.demo-label span{font-size:9px}.demo-label{justify-content:space-between}#demo-shell:not(.demo-phone) .sidebar{height:auto!important}#demo-shell.demo-phone{border-width:5px;border-radius:23px;margin:10px auto;height:calc(100dvh - var(--demo-bar-height,55px) - 20px)}}

@@ -1,0 +1,7 @@
+# iOS pilot source build (macOS)
+1. Unzip the iOS project archive, then open the vink-track directory on a Mac. Install Node 22+, CocoaPods and a compatible Xcode version. Run npm ci.
+2. Either set the official VINK Track HTTPS origin in .env.production.local (VITE_API_BASE=https://your-real-domain), or leave it empty for pilot first-run configuration. Run npm run build, npx cap sync ios, then node scripts/configure-ios.mjs.
+3. For push, first add your real GoogleService-Info.plist to ios/App/App and to the App Xcode target. Enable Push Notifications and the needed signing capabilities; configure Firebase APNs. After each sync run VINK_IOS_FIREBASE_CONFIGURED=true node scripts/configure-ios.mjs. Without Firebase setup do not enable the loading class.
+4. Open ios/App/App.xcworkspace in Xcode, select the App target, specify your Apple Developer team, confirm the bundle ID com.vinkgroup.track or your authorized ID, build and run on a physical iPhone. Validate all customer flows and push/permission states.
+5. To distribute an IPA, use Xcode Product > Archive, validate and export using the applicable Apple signing and provisioning account. Do not treat this source ZIP as an IPA; Xcode and Apple signing were not available in the Linux QA environment.
+The separate iOS archive contains the shared client and backend but intentionally excludes the Android source; use the complete source archive to regenerate cross-platform bundles.
