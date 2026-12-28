@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {createHmac,randomBytes} from 'node:crypto';
-import {spawn,spawnSync} from 'node:child_process';
+import {spawn} from 'node:child_process';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -13,6 +13,7 @@ import {chromium} from 'playwright-core';
 import bundledChromium from '@sparticuz/chromium';
 import {WebSocketServer} from 'ws';
 import {totpAt} from '../server/crypto.mjs';
+import {verifyDeployment} from '../scripts/verify-deployment.mjs';
 const cwd=fileURLToPath(new URL('..',import.meta.url));
 const dir=await mkdtemp(join(tmpdir(),'vink-qa-'));
 const dbPassword=randomBytes(18).toString('hex');
@@ -53,12 +54,26 @@ try{
  await new Promise((r,j)=>smtp.listen(18125,'127.0.0.1',e=>e?j(e):r()));
  http.listen(0,'127.0.0.1');await once(http,'listening');const origin='http://127.0.0.1:'+http.address().port;
  ws=new WebSocketServer({server:http,path:'/api/socket'});
- const env={...process.env,NODE_ENV:'test',DATABASE_URL:'postgresql://postgres:'+dbPassword+'@127.0.0.1:54349/vinkqa',ADMIN_EMAIL:'admin@qa.invalid',ADMIN_PASSWORD:passwd,PUBLIC_URL:apiRoot,HOST:'127.0.0.1',PORT:'18080',TRUST_PROXY:'1',SMTP_URL:'smtp://127.0.0.1:18125',EMAIL_FROM:'qa@qa.invalid',TRACCAR_URL:origin,TRACCAR_TOKEN:'mock',PAYSTACK_MODE:'test',PAYSTACK_SECRET_KEY:mockKey,PAYSTACK_TEST_API_BASE:origin,DATA_ENCRYPTION_KEY:randomBytes(32).toString('hex'),RENEWAL_WORKER_ENABLED:'true',PUSH_ENABLED:'false',PAYSTACK_ENABLE_REFUNDS:'true',PAYSTACK_WEBHOOK_SECRETS:''};
+ const env={...process.env,NODE_ENV:'test',DATABASE_URL:'postgresql://postgres:'+dbPassword+'@127.0.0.1:54349/vinkqa',ADMIN_EMAIL:'admin@qa.invalid',ADMIN_PASSWORD:passwd,PUBLIC_URL:apiRoot,HOST:'127.0.0.1',PORT:'18080',TRUST_PROXY:'1',EMAIL_TRANSPORT:'smtp',SMTP_URL:'smtp://127.0.0.1:18125',EMAIL_FROM:'qa@qa.invalid',TRACCAR_URL:origin,TRACCAR_TOKEN:'mock',PAYSTACK_MODE:'test',PAYSTACK_SECRET_KEY:mockKey,PAYSTACK_TEST_API_BASE:origin,DATA_ENCRYPTION_KEY:randomBytes(32).toString('hex'),RENEWAL_WORKER_ENABLED:'true',PUSH_ENABLED:'false',PAYSTACK_ENABLE_REFUNDS:'true',PAYSTACK_WEBHOOK_SECRETS:''};
  // Local password is created above; obtain from dedicated variable.
  env.DATABASE_URL='postgresql://postgres:'+dbPassword+'@127.0.0.1:54349/vinkqa';
- await check('PostgreSQL fresh migration and repeat migration',()=>{for(let i=0;i<2;i++){const r=spawnSync(process.execPath,['server/migrate.mjs'],{cwd,env,encoding:'utf8'});assert.equal(r.status,0,r.stderr+r.stdout)}});
+ await check('PostgreSQL fresh, concurrent and repeat migrations',async()=>{
+  const runMigration=()=>new Promise((ok,fail)=>{
+   const child=spawn(process.execPath,['server/migrate.mjs'],{cwd,env});
+   let stderr='';child.stderr.on('data',c=>stderr+=c);
+   child.on('error',fail);child.on('exit',code=>code===0?ok():fail(Error('Migration failed: '+stderr)));
+  });
+  await Promise.all([runMigration(),runMigration()]);
+  await runMigration();
+ });
  server=spawn(process.execPath,['server/index.mjs'],{cwd,env});server.stdout.on('data',c=>logs.push(String(c)));server.stderr.on('data',c=>logs.push(String(c)));
  await check('Server health and live-stream mock connection',()=>eventually(async()=>{const h=await api('/health');assert.equal(h.status,'ok');assert(h.liveStream)}));
+ await check('Deployment verifier checks website, database, plans, security and integration status',async()=>{
+  const report=await verifyDeployment(apiRoot,{allowLocal:true,requireGps:true,requirePayments:true,requireEmail:true});
+  assert.equal(report.mode,'test');assert.equal(report.authorization,'ok');
+  await assert.rejects(()=>verifyDeployment(apiRoot,{allowLocal:true,requireLive:true}),/Live payments not configured/);
+  await assert.rejects(()=>verifyDeployment(apiRoot),/HTTPS/);
+ });
  await check('Production website protects authenticated screens against arbitrary framing',async()=>{
   const page=await fetch(apiRoot+'/');assert.equal(page.status,200);
   const csp=page.headers.get('content-security-policy');

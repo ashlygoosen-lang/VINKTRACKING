@@ -14,13 +14,12 @@ import {mailReady} from './mail.mjs';
 import {mountBilling,prepareCheckout,recordRenewalSettlement,markRenewalFailed,startRenewalWorker,recordPaymentEvent,renewalsReady} from './billing.mjs';
 import {mountTelemetry,startTelemetry,stopTelemetry,telemetryConnected,pushConfigured} from './telemetry.mjs';
 import {mountOperations} from './operations.mjs';
+import {resolvePublicUrl} from './public-url.mjs';
 
 const app=express();
 app.disable('x-powered-by');
 if(process.env.TRUST_PROXY==='1')app.set('trust proxy',1);
-const publicUrl=new URL(process.env.PUBLIC_URL||'http://localhost:8080');
-if(!['http:','https:'].includes(publicUrl.protocol))throw Error('Invalid PUBLIC_URL');
-if(mode==='live'&&publicUrl.protocol!=='https:')throw Error('HTTPS PUBLIC_URL is required for live payments');
+const publicUrl=resolvePublicUrl();
 const originSet=new Set([publicUrl.origin,'capacitor://localhost','https://localhost','http://localhost',...(process.env.WEB_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean)]);
 app.use(helmet({contentSecurityPolicy:{directives:{scriptSrc:["'self'"],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'","data:","https://*.tile.openstreetmap.org","https://tile.openstreetmap.org"],connectSrc:["'self'"],upgradeInsecureRequests:mode==='live'?[]:null}},crossOriginEmbedderPolicy:false}));
 app.use('/api',cors({origin:(origin,cb)=>cb(null,!origin||originSet.has(origin)),methods:['GET','POST','DELETE'],allowedHeaders:['Authorization','Content-Type']}));

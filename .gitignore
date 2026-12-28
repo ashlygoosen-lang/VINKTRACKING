@@ -18,3 +18,6 @@ ios/App/Pods/
 ios/App/build/
 ios/**/xcuserdata/
 qa/node_modules/
+# Commit only the authored IaC file; never commit local Railway link state.
+.railway/*
+!.railway/railway.ts

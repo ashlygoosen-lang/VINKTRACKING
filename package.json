@@ -17,7 +17,8 @@
     "mobile:generate": "node scripts/generate-native.mjs",
     "assets:generate": "node scripts/generate-assets.mjs",
     "source:zip": "node scripts/package-source.mjs",
-    "test:system": "node qa/system-test.mjs"
+    "test:system": "node qa/system-test.mjs",
+    "verify:deployment": "node scripts/verify-deployment.mjs"
   },
   "dependencies": {
     "@capacitor-firebase/messaging": "^7.0.0",
